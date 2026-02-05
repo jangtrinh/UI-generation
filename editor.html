@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editor | Flash UI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;700&display=swap"
+        rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        canvas: '#050505',
+                        panel: '#0A0A0A',
+                        input: '#0D0D0D',
+                        emerald: { 500: '#10B981' },
+                        zinc: { 400: '#a1a1aa', 500: '#71717a', 600: '#52525b', 800: '#27272a', 900: '#18181b' }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    fontSize: { 'tiny': '10px', 'sub': '11px' },
+                    letterSpacing: { 'ultra-wide': '0.2em' },
+                    boxShadow: {
+                        'neo': '4px 4px 0px 0px rgba(255, 255, 255, 0.05)',
+                        'neo-sm': '2px 2px 0px 0px rgba(255, 255, 255, 0.05)',
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="h-screen overflow-hidden flex flex-col">
+
+    <!-- HEADER -->
+    <header class="h-14 bg-panel border-b border-white/5 px-4 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-6">
+            <a href="dashboard.html" class="flex items-center gap-2 text-white font-semibold tracking-tighter">
+                <i data-lucide="zap" class="w-5 h-5 fill-white"></i>
+                <span class="mono text-sm tracking-widest">FLASH_UI</span>
+            </a>
+            <div class="w-px h-6 bg-white/10"></div>
+            <div class="flex items-center gap-2">
+                <span class="text-xs mono text-zinc-400 uppercase">Project:</span>
+                <span class="text-xs mono text-white">Dashboard_Dark_v2</span>
+                <button class="opacity-40 hover:opacity-100 transition-opacity ml-1">
+                    <i data-lucide="chevron-down" class="w-3 h-3 text-white"></i>
+                </button>
+            </div>
+        </div>
+        <div class="flex items-center gap-4">
+            <div class="flex items-center gap-2 px-3 py-1 bg-white/5 border border-white/10">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span class="text-xs mono uppercase text-emerald-500">Saved</span>
+            </div>
+            <button class="opacity-40 hover:opacity-100 transition-opacity p-2 hover:bg-white/5">
+                <i data-lucide="settings" class="w-4 h-4 text-white"></i>
+            </button>
+            <a href="design-system.html"
+                class="border border-white/20 px-4 py-1.5 text-xs mono text-white uppercase tracking-widest hover:bg-white hover:text-black transition-all">
+                Extract System
+            </a>
+            <a href="export.html"
+                class="bg-white text-black px-4 py-1.5 text-xs mono font-bold uppercase tracking-widest hover:bg-zinc-200 transition-all neo-shadow-sm">
+                Export
+            </a>
+            <div class="w-8 h-8 bg-zinc-800 border border-white/10 flex items-center justify-center">
+                <span class="text-xs mono text-white">JT</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN 3-PANEL LAYOUT -->
+    <div class="flex-1 flex overflow-hidden">
+
+        <!-- LEFT PANEL: LAYERS -->
+        <aside class="w-60 bg-panel border-r border-white/5 flex flex-col shrink-0">
+            <div class="p-4 border-b border-white/5 flex items-center justify-between">
+                <span class="text-xs mono text-zinc-400 uppercase tracking-widest">Layers</span>
+                <div class="flex gap-1">
+                    <button class="p-1 hover:bg-white/5 transition-colors opacity-40 hover:opacity-100">
+                        <i data-lucide="plus" class="w-3 h-3 text-white"></i>
+                    </button>
+                    <button class="p-1 hover:bg-white/5 transition-colors opacity-40 hover:opacity-100">
+                        <i data-lucide="folder" class="w-3 h-3 text-white"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="flex-1 overflow-auto p-2 space-y-1">
+                <!-- Layer tree -->
+                <div class="group">
+                    <div class="flex items-center gap-2 p-2 bg-white/5 border border-white/10 cursor-pointer">
+                        <i data-lucide="chevron-down" class="w-3 h-3 text-zinc-400"></i>
+                        <i data-lucide="layout" class="w-3 h-3 text-white opacity-60"></i>
+                        <span class="text-xs text-white">Container</span>
+                    </div>
+                    <div class="ml-4 space-y-1 mt-1">
+                        <div class="flex items-center gap-2 p-2 hover:bg-white/5 cursor-pointer group">
+                            <i data-lucide="minus" class="w-3 h-3 text-zinc-400"></i>
+                            <i data-lucide="type" class="w-3 h-3 text-zinc-400"></i>
+                            <span class="text-xs text-zinc-400 group-hover:text-white">Header</span>
+                        </div>
+                        <div class="flex items-center gap-2 p-2 hover:bg-white/5 cursor-pointer group">
+                            <i data-lucide="chevron-right" class="w-3 h-3 text-zinc-400"></i>
+                            <i data-lucide="grid-3x3" class="w-3 h-3 text-zinc-400"></i>
+                            <span class="text-xs text-zinc-400 group-hover:text-white">Card Grid</span>
+                        </div>
+                        <div class="ml-4 space-y-1">
+                            <div class="flex items-center gap-2 p-2 bg-white text-black cursor-pointer">
+                                <i data-lucide="minus" class="w-3 h-3"></i>
+                                <i data-lucide="square" class="w-3 h-3"></i>
+                                <span class="text-xs font-medium">Card_01</span>
+                            </div>
+                            <div class="flex items-center gap-2 p-2 hover:bg-white/5 cursor-pointer group">
+                                <i data-lucide="minus" class="w-3 h-3 text-zinc-400"></i>
+                                <i data-lucide="square" class="w-3 h-3 text-zinc-400"></i>
+                                <span class="text-xs text-zinc-400 group-hover:text-white">Card_02</span>
+                            </div>
+                            <div class="flex items-center gap-2 p-2 hover:bg-white/5 cursor-pointer group">
+                                <i data-lucide="minus" class="w-3 h-3 text-zinc-400"></i>
+                                <i data-lucide="square" class="w-3 h-3 text-zinc-400"></i>
+                                <span class="text-xs text-zinc-400 group-hover:text-white">Card_03</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 p-2 hover:bg-white/5 cursor-pointer group">
+                            <i data-lucide="minus" class="w-3 h-3 text-zinc-400"></i>
+                            <i data-lucide="rectangle-horizontal" class="w-3 h-3 text-zinc-400"></i>
+                            <span class="text-xs text-zinc-400 group-hover:text-white">Footer</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="p-3 border-t border-white/5 space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs mono text-zinc-400 uppercase">Components</span>
+                    <span class="text-xs mono text-zinc-400">12</span>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span class="text-xs mono text-zinc-400 uppercase">Depth</span>
+                    <span class="text-xs mono text-zinc-400">4 levels</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- CENTER PANEL: VARIANTS PREVIEW -->
+        <main class="flex-1 flex flex-col overflow-hidden bg-canvas">
+            <!-- Variants Grid Header -->
+            <div class="p-4 border-b border-white/5 flex items-center justify-between">
+                <div class="flex items-center gap-4">
+                    <span class="text-xs mono text-zinc-400 uppercase tracking-widest">Generated Variants</span>
+                    <span class="text-xs mono text-emerald-500">6 / 6 Ready</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button class="p-2 bg-white/5 border border-white/10 hover:border-white/30 transition-all">
+                        <i data-lucide="grid-2x2" class="w-3 h-3 text-white"></i>
+                    </button>
+                    <button class="p-2 hover:bg-white/5 transition-all opacity-40 hover:opacity-100">
+                        <i data-lucide="rows-3" class="w-3 h-3 text-white"></i>
+                    </button>
+                    <button class="p-2 hover:bg-white/5 transition-all opacity-40 hover:opacity-100">
+                        <i data-lucide="maximize-2" class="w-3 h-3 text-white"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Variants Grid -->
+            <div class="flex-1 overflow-auto p-4">
+                <div class="grid grid-cols-3 gap-3 max-w-5xl mx-auto">
+                    <!-- Variant 1 (Selected) -->
+                    <div
+                        class="variant-card selected bg-panel border-2 border-white aspect-[4/3] p-4 cursor-pointer relative overflow-hidden group neo-shadow">
+                        <div class="absolute top-0 left-0 w-full gradient-line"></div>
+                        <div class="flex justify-between items-center mb-3">
+                            <span class="text-xs mono text-white uppercase font-bold">Variant_01</span>
+                            <div class="flex items-center gap-1">
+                                <i data-lucide="check-circle" class="w-3 h-3 text-emerald-500"></i>
+                                <span class="text-xs mono text-emerald-500">Selected</span>
+                            </div>
+                        </div>
+                        <div class="space-y-2">
+                            <div class="h-4 bg-white/10 w-3/4"></div>
+                            <div class="h-2 bg-white/5 w-1/2"></div>
+                            <div class="h-10 bg-white/10 w-full mt-3"></div>
+                            <div class="grid grid-cols-3 gap-1 mt-2">
+                                <div class="h-8 bg-white/5"></div>
+                                <div class="h-8 bg-white/5"></div>
+                                <div class="h-8 bg-white/5"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Variant 2 -->
+                    <div
+                        class="variant-card bg-panel border border-white/10 aspect-[4/3] p-4 cursor-pointer relative overflow-hidden group hover:border-white/30 transition-all">
+                        <div
+                            class="absolute top-0 left-0 w-full gradient-line opacity-0 group-hover:opacity-100 transition-opacity">
+                        </div>
+                        <div class="flex justify-between items-center mb-3">
+                            <span class="text-xs mono text-zinc-400 uppercase">Variant_02</span>
+                            <span class="text-xs mono text-zinc-400">Ready</span>
+                        </div>
+                        <div class="space-y-2">
+                            <div class="flex gap-2">
+                                <div class="w-1/4 h-20 bg-white/5"></div>
+                                <div class="flex-1 space-y-2">
+                                    <div class="h-3 bg-white/10 w-full"></div>
+                                    <div class="h-2 bg-white/5 w-2/3"></div>
+                                    <div class="h-8 bg-white/5 w-full mt-2"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Variant 3 -->
+                    <div
+                        class="variant-card bg-panel border border-white/10 aspect-[4/3] p-4 cursor-pointer relative overflow-hidden group hover:border-white/30 transition-all">
+                        <div
+                            class="absolute top-0 left-0 w-full gradient-line opacity-0 group-hover:opacity-100 transition-opacity">
+                        </div>
+                        <div class="flex justify-between items-center mb-3">
+                            <span class="text-xs mono text-zinc-400 uppercase">Variant_03</span>
+                            <span class="text-xs mono text-zinc-400">Ready</span>
+                        </div>
+                        <div class="space-y-2">
+                            <div class="h-6 bg-white/10 w-full"></div>
+                            <div class="grid grid-cols-2 gap-1 mt-2">
+                                <div class="h-16 bg-white/5"></div>
+                                <div class="h-16 bg-white/5"></div>
+                            </div>
+                            <div class="h-4 bg-white/5 w-1/2 mt-2"></div>
+                        </div>
+                    </div>
+
+                    <!-- Variant 4 -->
+                    <div
+                        class="variant-card bg-panel border border-white/10 aspect-[4/3] p-4 cursor-pointer relative overflow-hidden group hover:border-white/30 transition-all">
+                        <div
+                            class="absolute top-0 left-0 w-full gradient-line opacity-0 group-hover:opacity-100 transition-opacity">
+                        </div>
+                        <div class="flex justify-between items-center mb-3">
+                            <span class="text-xs mono text-zinc-400 uppercase">Variant_04</span>
+                            <span class="text-xs mono text-zinc-400">Ready</span>
+                        </div>
+                        <div class="space-y-2">
+                            <div class="grid grid-cols-4 gap-1">
+                                <div class="h-6 bg-white/10"></div>
+                                <div class="h-6 bg-white/5"></div>
+                                <div class="h-6 bg-white/5"></div>
+                                <div class="h-6 bg-white/5"></div>
+                            </div>
+                            <div class="h-12 bg-white/5 w-full mt-2"></div>
+                            <div class="flex gap-1 mt-2">
+                                <div class="h-6 bg-white/10 flex-1"></div>
+                                <div class="h-6 bg-white/5 w-1/4"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Variant 5 -->
+                    <div
+                        class="variant-card bg-panel border border-white/10 aspect-[4/3] p-4 cursor-pointer relative overflow-hidden group hover:border-white/30 transition-all">
+                        <div
+                            class="absolute top-0 left-0 w-full gradient-line opacity-0 group-hover:opacity-100 transition-opacity">
+                        </div>
+                        <div class="flex justify-between items-center mb-3">
+                            <span class="text-xs mono text-zinc-400 uppercase">Variant_05</span>
+                            <span class="text-xs mono text-zinc-400">Ready</span>
+                        </div>
+                        <div class="space-y-2">
+                            <div class="flex items-center gap-2 mb-3">
+                                <div class="w-6 h-6 bg-white/10"></div>
+                                <div class="h-3 bg-white/5 flex-1"></div>
+                            </div>
+                            <div class="space-y-1">
+                                <div class="h-4 bg-white/5 w-full"></div>
+                                <div class="h-4 bg-white/5 w-full"></div>
+                                <div class="h-4 bg-white/5 w-full"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Variant 6 -->
+                    <div
+                        class="variant-card bg-panel border border-white/10 aspect-[4/3] p-4 cursor-pointer relative overflow-hidden group hover:border-white/30 transition-all">
+                        <div
+                            class="absolute top-0 left-0 w-full gradient-line opacity-0 group-hover:opacity-100 transition-opacity">
+                        </div>
+                        <div class="flex justify-between items-center mb-3">
+                            <span class="text-xs mono text-zinc-400 uppercase">Variant_06</span>
+                            <span class="text-xs mono text-zinc-400">Ready</span>
+                        </div>
+                        <div class="space-y-2">
+                            <div class="h-5 bg-white/10 w-1/2"></div>
+                            <div class="h-2 bg-white/5 w-1/3"></div>
+                            <div class="grid grid-cols-3 gap-1 mt-3">
+                                <div class="aspect-square bg-white/5"></div>
+                                <div class="aspect-square bg-white/5"></div>
+                                <div class="aspect-square bg-white/5"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PROMPT BAR -->
+            <div class="p-4 border-t border-white/5 bg-panel">
+                <div class="max-w-4xl mx-auto bg-input border border-white/10 p-1 flex items-center neo-shadow group">
+                    <div class="px-4 text-white/20 group-focus-within:text-white/60 transition-colors">
+                        <i data-lucide="sparkles" class="w-5 h-5"></i>
+                    </div>
+                    <input type="text" placeholder="Describe your UI or refine the current selection..."
+                        class="flex-1 bg-transparent border-none outline-none text-sm text-white py-3 placeholder:text-white/20 font-mono">
+                    <button
+                        class="bg-white text-black px-6 py-2 text-xs mono font-bold tracking-widest transition-colors hover:bg-zinc-200">
+                        REGENERATE
+                    </button>
+                </div>
+            </div>
+        </main>
+
+        <!-- RIGHT PANEL: PROPERTIES -->
+        <aside class="w-72 bg-panel border-l border-white/5 flex flex-col shrink-0">
+            <div class="p-4 border-b border-white/5 flex items-center justify-between">
+                <span class="text-xs mono text-zinc-400 uppercase tracking-widest">Properties</span>
+                <button class="opacity-40 hover:opacity-100 transition-opacity">
+                    <i data-lucide="more-horizontal" class="w-4 h-4 text-white"></i>
+                </button>
+            </div>
+
+            <div class="flex-1 overflow-auto">
+                <!-- Selected Component -->
+                <div class="p-4 border-b border-white/5">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-8 h-8 bg-white/10 border border-white/20 flex items-center justify-center">
+                            <i data-lucide="square" class="w-4 h-4 text-white"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs text-white font-medium">Card_01</p>
+                            <p class="text-xs mono text-zinc-400 uppercase">Container / Card</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dimensions -->
+                <div class="p-4 border-b border-white/5 space-y-3">
+                    <span class="text-xs mono text-zinc-400 uppercase tracking-widest">Dimensions</span>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div class="space-y-1">
+                            <label class="text-[8px] mono text-zinc-400 uppercase">Width</label>
+                            <div class="bg-input border border-white/10 p-2 text-xs mono text-white">320px</div>
+                        </div>
+                        <div class="space-y-1">
+                            <label class="text-[8px] mono text-zinc-400 uppercase">Height</label>
+                            <div class="bg-input border border-white/10 p-2 text-xs mono text-white">Auto</div>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-4 gap-2">
+                        <div class="space-y-1">
+                            <label class="text-[8px] mono text-zinc-400 uppercase text-center block">T</label>
+                            <div class="bg-input border border-white/10 p-2 text-xs mono text-white text-center">24
+                            </div>
+                        </div>
+                        <div class="space-y-1">
+                            <label class="text-[8px] mono text-zinc-400 uppercase text-center block">R</label>
+                            <div class="bg-input border border-white/10 p-2 text-xs mono text-white text-center">24
+                            </div>
+                        </div>
+                        <div class="space-y-1">
+                            <label class="text-[8px] mono text-zinc-400 uppercase text-center block">B</label>
+                            <div class="bg-input border border-white/10 p-2 text-xs mono text-white text-center">24
+                            </div>
+                        </div>
+                        <div class="space-y-1">
+                            <label class="text-[8px] mono text-zinc-400 uppercase text-center block">L</label>
+                            <div class="bg-input border border-white/10 p-2 text-xs mono text-white text-center">24
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Appearance -->
+                <div class="p-4 border-b border-white/5 space-y-3">
+                    <span class="text-xs mono text-zinc-400 uppercase tracking-widest">Appearance</span>
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between">
+                            <label class="text-xs mono text-zinc-400 uppercase">Background</label>
+                            <div class="flex items-center gap-2">
+                                <div class="w-4 h-4 bg-panel border border-white/20"></div>
+                                <span class="text-xs mono text-zinc-400">#0A0A0A</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <label class="text-xs mono text-zinc-400 uppercase">Border</label>
+                            <div class="flex items-center gap-2">
+                                <div class="w-4 h-4 border border-white/20"></div>
+                                <span class="text-xs mono text-zinc-400">1px solid</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <label class="text-xs mono text-zinc-400 uppercase">Radius</label>
+                            <span class="text-xs mono text-zinc-400">0px</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <label class="text-xs mono text-zinc-400 uppercase">Shadow</label>
+                            <span class="text-xs mono text-zinc-400">Neo-SM</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="p-4 space-y-3">
+                    <span class="text-xs mono text-zinc-400 uppercase tracking-widest">Actions</span>
+                    <div class="space-y-2">
+                        <button
+                            class="w-full border border-white/10 p-2 text-xs mono text-white uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-white/5 transition-all">
+                            <i data-lucide="copy" class="w-3 h-3"></i>
+                            Duplicate
+                        </button>
+                        <button
+                            class="w-full border border-white/10 p-2 text-xs mono text-white uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-white/5 transition-all">
+                            <i data-lucide="wand-2" class="w-3 h-3"></i>
+                            Generate Variants
+                        </button>
+                        <button
+                            class="w-full border border-red-500/30 p-2 text-xs mono text-red-400 uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-red-500/10 transition-all">
+                            <i data-lucide="trash-2" class="w-3 h-3"></i>
+                            Delete
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Info -->
+            <div class="p-3 border-t border-white/5 bg-canvas">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                        <span class="text-xs mono text-zinc-400 uppercase">Auto-save ON</span>
+                    </div>
+                    <span class="text-xs mono text-zinc-400">v1.2.4</span>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        lucide.createIcons();
+
+        // Variant selection logic
+        document.querySelectorAll('.variant-card').forEach(card => {
+            card.addEventListener('click', () => {
+                document.querySelectorAll('.variant-card').forEach(c => c.classList.remove('selected'));
+                card.classList.add('selected');
+            });
+        });
+    </script>
+</body>
+
+</html>

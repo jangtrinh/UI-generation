@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flash UI | AI-Powered UI Generation</title>
+    <meta name="description"
+        content="Generate production-ready UI components with AI. 6 variants per prompt, instant design systems, one-click export.">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;700&display=swap"
+        rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        canvas: '#050505',
+                        panel: '#0A0A0A',
+                        input: '#0D0D0D',
+                        emerald: { 500: '#10B981' },
+                        zinc: { 400: '#a1a1aa', 500: '#71717a', 600: '#52525b', 800: '#27272a', 900: '#18181b' }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    fontSize: {
+                        'tiny': '10px',
+                        'sub': '11px',
+                    },
+                    letterSpacing: {
+                        'ultra-wide': '0.2em',
+                    },
+                    boxShadow: {
+                        'neo': '4px 4px 0px 0px rgba(255, 255, 255, 0.05)',
+                        'neo-sm': '2px 2px 0px 0px rgba(255, 255, 255, 0.05)',
+                    },
+                    borderRadius: {
+                        'none': '0px',
+                        'sm': '2px',
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="overflow-x-hidden">
+
+    <!-- VANTA.JS CELLS BACKGROUND -->
+    <div id="vanta-bg" class="fixed inset-0 -z-10"></div>
+    <!-- Radial gradient overlay: lighter center, completely black edges -->
+    <div class="fixed inset-0 -z-[5] pointer-events-none"
+        style="background: radial-gradient(ellipse at 50% 40%, transparent 0%, rgba(0, 0, 0, 0.7) 40%, rgb(0, 0, 0) 70%);">
+    </div>
+
+    <!-- NAVIGATION -->
+    <nav
+        class="fixed top-0 w-full h-14 border-b border-white/5 bg-panel/80 backdrop-blur-md z-[100] px-6 flex items-center justify-between">
+        <div class="flex items-center gap-8">
+            <div class="flex items-center gap-2 text-white font-semibold tracking-tighter">
+                <i data-lucide="zap" class="w-5 h-5 fill-white"></i>
+                <span class="mono text-sm tracking-widest">FLASH_UI</span>
+            </div>
+            <div class="hidden md:flex gap-6">
+                <a href="#features"
+                    class="text-xs mono uppercase tracking-widest opacity-40 hover:opacity-100 transition-opacity">Features</a>
+                <a href="#workflow"
+                    class="text-xs mono uppercase tracking-widest opacity-40 hover:opacity-100 transition-opacity">Workflow</a>
+                <a href="#pricing"
+                    class="text-xs mono uppercase tracking-widest opacity-40 hover:opacity-100 transition-opacity">Pricing</a>
+                <a href="docs.html"
+                    class="text-xs mono uppercase tracking-widest opacity-40 hover:opacity-100 transition-opacity">Docs</a>
+            </div>
+        </div>
+        <div class="flex items-center gap-4">
+            <div class="flex items-center gap-2 px-3 py-1 bg-white/5 border border-white/10 rounded-sm">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span class="text-xs mono uppercase text-emerald-500">System_Online</span>
+            </div>
+            <a href="login.html"
+                class="text-xs mono uppercase tracking-widest opacity-60 hover:opacity-100 transition-opacity">Login</a>
+            <a href="signup.html"
+                class="bg-white text-black px-4 py-1.5 text-xs font-semibold hover:bg-zinc-200 transition-all neo-shadow-sm">
+                GET STARTED
+            </a>
+        </div>
+    </nav>
+
+    <!-- HERO SECTION -->
+    <header class="relative pt-32 pb-24 px-6 overflow-hidden">
+        <div class="max-w-6xl mx-auto flex flex-col items-center text-center">
+            <span class="text-xs mono uppercase text-white tracking-[0.3em] mb-4 reveal-hero">AI Generation
+                Protocol
+                v2.0</span>
+            <h1 class="text-5xl md:text-7xl text-white font-semibold tracking-tight leading-tight max-w-4xl mb-8 reveal-hero"
+                style="transition-delay: 0.1s">
+                Generate <span class="text-emerald-500">production-ready</span> UI with AI.
+            </h1>
+            <p class="text-sm text-white max-w-xl mb-12 leading-relaxed reveal-hero" style="transition-delay: 0.2s">
+                Describe your interface, receive 6 pixel-perfect variants. Extract design systems, component libraries,
+                and export production bundles—all in one workflow.
+            </p>
+
+            <!-- AI PROMPT BAR -->
+            <div id="prompt-bar"
+                class="w-full max-w-2xl bg-input border border-white/10 p-1 flex items-center group mb-16 reveal-scale"
+                style="transition-delay: 0.3s">
+                <div class="px-4 text-white/40 group-focus-within:text-white/60 transition-colors">
+                    <i data-lucide="sparkles" class="w-5 h-5"></i>
+                </div>
+                <div class="flex-1 overflow-hidden py-4 relative">
+                    <!-- Animated placeholder (hidden on focus) -->
+                    <div id="prompt-animation" class="absolute inset-0 flex items-center">
+                        <span id="rotating-prompt" class="text-sm text-zinc-400 font-mono whitespace-nowrap"></span>
+                        <span id="typing-cursor" class="animate-pulse text-zinc-400">|</span>
+                    </div>
+                    <!-- Actual input (shown on focus) -->
+                    <input id="prompt-input" type="text"
+                        class="w-full bg-transparent border-none outline-none text-sm text-zinc-300 font-mono opacity-0 focus:opacity-100 relative z-10"
+                        placeholder="Describe your UI...">
+                </div>
+                <button
+                    class="bg-white text-black p-4 text-xs font-semibold tracking-widest transition-colors hover:bg-zinc-200">
+                    GENERATE
+                </button>
+            </div>
+
+            <!-- PREVIEW GRID -->
+            <div class="w-full max-w-5xl relative reveal" style="transition-delay: 0.5s">
+                <div class="absolute -top-12 left-0 gradient-line w-full"></div>
+                <div class="grid grid-cols-3 gap-1">
+                    <!-- Variant 1: AI Design Course -->
+                    <div
+                        class="bg-panel border border-white/10 aspect-[4/3] group hover:border-white/30 transition-all cursor-pointer relative overflow-hidden">
+                        <div
+                            class="absolute top-0 left-0 w-full gradient-line opacity-0 group-hover:opacity-100 transition-opacity">
+                        </div>
+                        <div
+                            class="absolute top-0 left-0 right-0 p-3 flex justify-between items-center bg-gradient-to-b from-black/60 to-transparent z-10">
+                            <span class="text-xs mono text-zinc-300 uppercase">Variant_01</span>
+                            <span class="text-xs mono text-emerald-500/80">Ready</span>
+                        </div>
+                        <img src="variant_ai_course.png" alt="AI Course Design"
+                            class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500">
+                    </div>
+                    <!-- Variant 2: High Contrast Dark Mode -->
+                    <div
+                        class="bg-panel border border-white/10 aspect-[4/3] group hover:border-white/30 transition-all cursor-pointer relative overflow-hidden">
+                        <div
+                            class="absolute top-0 left-0 w-full gradient-line opacity-0 group-hover:opacity-100 transition-opacity">
+                        </div>
+                        <div
+                            class="absolute top-0 left-0 right-0 p-3 flex justify-between items-center bg-gradient-to-b from-black/60 to-transparent z-10">
+                            <span class="text-xs mono text-zinc-300 uppercase">Variant_02</span>
+                            <span class="text-xs mono text-emerald-500/80">Ready</span>
+                        </div>
+                        <img src="variant_dark_mode.png" alt="Dark Mode Design"
+                            class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500">
+                    </div>
+                    <!-- Variant 3: Kawaii UI Kit -->
+                    <div
+                        class="bg-panel border border-white/10 aspect-[4/3] group hover:border-white/30 transition-all cursor-pointer relative overflow-hidden">
+                        <div
+                            class="absolute top-0 left-0 w-full gradient-line opacity-0 group-hover:opacity-100 transition-opacity">
+                        </div>
+                        <div
+                            class="absolute top-0 left-0 right-0 p-3 flex justify-between items-center bg-gradient-to-b from-black/60 to-transparent z-10">
+                            <span class="text-xs mono text-zinc-300 uppercase">Variant_03</span>
+                            <span class="text-xs mono text-emerald-500/80">Ready</span>
+                        </div>
+                        <img src="variant_kawaii.png" alt="Kawaii Design"
+                            class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500">
+                    </div>
+                </div>
+                <p class="text-xs mono text-zinc-400 uppercase mt-4 text-center tracking-widest">+ 3 more variants
+                    generated in 2.4s</p>
+            </div>
+        </div>
+    </header>
+
+    <!-- FEATURES/USPs SECTION -->
+    <section id="features" class="py-24 px-6 bg-panel">
+        <div class="max-w-6xl mx-auto">
+            <div class="mb-16 reveal">
+                <span class="text-xs mono uppercase text-zinc-400 tracking-widest">Capabilities</span>
+                <h2 class="text-3xl text-white font-semibold tracking-tight mt-2">Why teams choose Flash UI.</h2>
+            </div>
+
+            <div class="grid md:grid-cols-4 gap-1 reveal-stagger">
+                <!-- FEATURE 1 -->
+                <div
+                    class="border border-white/5 bg-canvas p-8 relative overflow-hidden group hover:border-white/20 transition-all cursor-default">
+                    <div
+                        class="absolute top-0 left-0 w-full gradient-line opacity-0 group-hover:opacity-100 transition-opacity">
+                    </div>
+                    <i data-lucide="layers"
+                        class="w-6 h-6 text-white mb-6 opacity-40 group-hover:opacity-100 transition-opacity"></i>
+                    <h3 class="text-white font-semibold mb-3 tracking-tight">6 Variants Per Prompt</h3>
+                    <p class="text-xs text-zinc-400 leading-relaxed">Every generation produces 6 unique design
+                        directions. Pick the best, iterate instantly.</p>
+                </div>
+                <!-- FEATURE 2 -->
+                <div
+                    class="border border-white/5 bg-canvas p-8 relative overflow-hidden group hover:border-white/20 transition-all cursor-default">
+                    <div
+                        class="absolute top-0 left-0 w-full gradient-line opacity-0 group-hover:opacity-100 transition-opacity">
+                    </div>
+                    <i data-lucide="palette"
+                        class="w-6 h-6 text-white mb-6 opacity-40 group-hover:opacity-100 transition-opacity"></i>
+                    <h3 class="text-white font-semibold mb-3 tracking-tight">Auto Design System</h3>
+                    <p class="text-xs text-zinc-400 leading-relaxed">Extract colors, typography, spacing tokens
+                        automatically. Consistent from day one.</p>
+                </div>
+                <!-- FEATURE 3 -->
+                <div
+                    class="border border-white/5 bg-canvas p-8 relative overflow-hidden group hover:border-white/20 transition-all cursor-default">
+                    <div
+                        class="absolute top-0 left-0 w-full gradient-line opacity-0 group-hover:opacity-100 transition-opacity">
+                    </div>
+                    <i data-lucide="component"
+                        class="w-6 h-6 text-white mb-6 opacity-40 group-hover:opacity-100 transition-opacity"></i>
+                    <h3 class="text-white font-semibold mb-3 tracking-tight">Component Library</h3>
+                    <p class="text-xs text-zinc-400 leading-relaxed">Generate buttons, cards, forms, modals—all
+                        following your extracted design system.</p>
+                </div>
+                <!-- FEATURE 4 -->
+                <div
+                    class="border border-white/5 bg-canvas p-8 relative overflow-hidden group hover:border-white/20 transition-all cursor-default">
+                    <div
+                        class="absolute top-0 left-0 w-full gradient-line opacity-0 group-hover:opacity-100 transition-opacity">
+                    </div>
+                    <i data-lucide="download"
+                        class="w-6 h-6 text-white mb-6 opacity-40 group-hover:opacity-100 transition-opacity"></i>
+                    <h3 class="text-white font-semibold mb-3 tracking-tight">One-Click Export</h3>
+                    <p class="text-xs text-zinc-400 leading-relaxed">Download production-ready HTML, CSS, and component
+                        bundles. No copy-paste hell.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SPONSORS SECTION -->
+    <section class="py-16 px-6 border-y border-white/5">
+        <div class="max-w-6xl mx-auto">
+            <p class="text-xs mono uppercase text-zinc-400 tracking-widest text-center mb-8 reveal">Trusted by
+                forward-thinking teams</p>
+            <div
+                class="grid grid-cols-2 md:grid-cols-4 gap-8 items-center justify-items-center opacity-40 reveal-stagger">
+                <div class="flex items-center gap-2 text-white">
+                    <i data-lucide="hexagon" class="w-6 h-6"></i>
+                    <span class="mono text-sm tracking-wider">NEXUS</span>
+                </div>
+                <div class="flex items-center gap-2 text-white">
+                    <i data-lucide="triangle" class="w-6 h-6"></i>
+                    <span class="mono text-sm tracking-wider">VERTEX</span>
+                </div>
+                <div class="flex items-center gap-2 text-white">
+                    <i data-lucide="circle" class="w-6 h-6"></i>
+                    <span class="mono text-sm tracking-wider">ORBITAL</span>
+                </div>
+                <div class="flex items-center gap-2 text-white">
+                    <i data-lucide="square" class="w-6 h-6"></i>
+                    <span class="mono text-sm tracking-wider">MONOLITH</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- WORKFLOW SECTION -->
+    <section id="workflow" class="py-24 px-6">
+        <div class="max-w-6xl mx-auto">
+            <div class="text-center mb-16 reveal">
+                <span class="text-xs mono uppercase text-zinc-400 tracking-widest">Process</span>
+                <h2 class="text-3xl text-white font-semibold tracking-tight mt-2">How it works.</h2>
+            </div>
+
+            <div class="grid md:grid-cols-4 gap-1 reveal-stagger">
+                <!-- STEP 1 -->
+                <div class="bg-panel border border-white/10 p-8 relative group neo-shadow">
+                    <div class="flex items-center gap-3 mb-6">
+                        <span class="text-2xl text-white mono font-bold">01</span>
+                        <div class="flex-1 h-px bg-white/10"></div>
+                    </div>
+                    <h3 class="text-white font-semibold mb-3 tracking-tight">Describe</h3>
+                    <p class="text-xs text-zinc-400 leading-relaxed">Write a natural language prompt describing your UI.
+                        Be as specific or abstract as you want.</p>
+                    <div class="mt-6 p-3 bg-canvas border border-white/5">
+                        <p class="text-xs mono text-zinc-400">"A settings page with dark theme toggle and
+                            notification preferences"</p>
+                    </div>
+                </div>
+                <!-- STEP 2 -->
+                <div class="bg-panel border border-white/10 p-8 relative group neo-shadow">
+                    <div class="flex items-center gap-3 mb-6">
+                        <span class="text-2xl text-white mono font-bold">02</span>
+                        <div class="flex-1 h-px bg-white/10"></div>
+                    </div>
+                    <h3 class="text-white font-semibold mb-3 tracking-tight">Generate</h3>
+                    <p class="text-xs text-zinc-400 leading-relaxed">AI produces 6 unique variants in under 3 seconds.
+                        Each explores different layout and style approaches.</p>
+                    <div class="mt-6 grid grid-cols-3 gap-1">
+                        <div class="aspect-square bg-white/5 border border-white/10"></div>
+                        <div class="aspect-square bg-white/5 border border-white/10"></div>
+                        <div class="aspect-square bg-white/5 border border-white/10"></div>
+                        <div class="aspect-square bg-white/5 border border-white/10"></div>
+                        <div class="aspect-square bg-white/5 border border-white/10"></div>
+                        <div class="aspect-square bg-white/5 border border-white/10"></div>
+                    </div>
+                </div>
+                <!-- STEP 3 -->
+                <div class="bg-panel border border-white/10 p-8 relative group neo-shadow">
+                    <div class="flex items-center gap-3 mb-6">
+                        <span class="text-2xl text-white mono font-bold">03</span>
+                        <div class="flex-1 h-px bg-white/10"></div>
+                    </div>
+                    <h3 class="text-white font-semibold mb-3 tracking-tight">Extract</h3>
+                    <p class="text-xs text-zinc-400 leading-relaxed">Select your favorite, auto-extract design tokens,
+                        and generate a full component library.</p>
+                    <div class="mt-6 space-y-2">
+                        <div class="flex items-center gap-2">
+                            <div class="w-4 h-4 bg-white"></div>
+                            <span class="text-xs mono text-zinc-400">--primary: #FFFFFF</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <div class="w-4 h-4 bg-emerald-500"></div>
+                            <span class="text-xs mono text-zinc-400">--accent: #10B981</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <div class="w-4 h-4 bg-zinc-800"></div>
+                            <span class="text-xs mono text-zinc-400">--surface: #27272a</span>
+                        </div>
+                    </div>
+                </div>
+                <!-- STEP 4 -->
+                <div class="bg-panel border border-white/10 p-8 relative group neo-shadow">
+                    <div class="flex items-center gap-3 mb-6">
+                        <span class="text-2xl text-white mono font-bold">04</span>
+                        <div class="flex-1 h-px bg-white/10"></div>
+                    </div>
+                    <h3 class="text-white font-semibold mb-3 tracking-tight">Export</h3>
+                    <p class="text-xs text-zinc-400 leading-relaxed">Download your complete bundle: HTML, CSS, design
+                        tokens, and component library—ready for production.</p>
+                    <div class="mt-6">
+                        <button
+                            class="w-full border border-white/20 p-3 text-xs mono text-white uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-white hover:text-black transition-all">
+                            <i data-lucide="archive" class="w-3 h-3"></i>
+                            bundle.zip
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PRICING SECTION -->
+    <section id="pricing" class="py-24 px-6 bg-panel">
+        <div class="max-w-6xl mx-auto">
+            <div class="text-center mb-16">
+                <span class="text-xs mono uppercase text-zinc-400 tracking-widest">Resource Allocation</span>
+                <h2 class="text-3xl text-white font-semibold tracking-tight mt-2">Simple, transparent pricing.</h2>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- TIER 1: FREE -->
+                <div class="bg-canvas border border-white/5 p-1 neo-shadow">
+                    <div class="p-8 border-b border-white/5">
+                        <span class="text-xs mono text-zinc-400 uppercase tracking-tighter">Instance: CORE</span>
+                        <div class="flex items-baseline gap-2 mt-4">
+                            <span class="text-4xl text-white mono font-normal">$0</span>
+                            <span class="text-xs mono text-zinc-400 uppercase">/ Forever</span>
+                        </div>
+                    </div>
+                    <div class="p-8 space-y-4">
+                        <ul class="space-y-3">
+                            <li class="flex items-center gap-3 text-xs text-zinc-400"><i data-lucide="check"
+                                    class="w-3 h-3 text-emerald-500"></i> 10 Generations/mo</li>
+                            <li class="flex items-center gap-3 text-xs text-zinc-400"><i data-lucide="check"
+                                    class="w-3 h-3 text-emerald-500"></i> 3 Active Projects</li>
+                            <li class="flex items-center gap-3 text-xs text-zinc-400 opacity-40"><i data-lucide="x"
+                                    class="w-3 h-3"></i> Design System Export</li>
+                            <li class="flex items-center gap-3 text-xs text-zinc-400 opacity-40"><i data-lucide="x"
+                                    class="w-3 h-3"></i> Component Library</li>
+                        </ul>
+                        <button
+                            class="w-full border border-white px-6 py-3 text-xs mono text-white hover:bg-white hover:text-black transition-all mt-4 uppercase">Initialize</button>
+                    </div>
+                </div>
+
+                <!-- TIER 2: PRO (Recommended) -->
+                <div class="bg-canvas border border-white p-1 neo-shadow relative">
+                    <div
+                        class="absolute -top-3 left-1/2 -translate-x-1/2 bg-white text-black px-3 py-0.5 text-xs mono uppercase font-bold">
+                        Recommended</div>
+                    <div class="p-8 border-b border-white/5 bg-white/[0.03]">
+                        <span class="text-xs mono text-white uppercase tracking-tighter">Instance: PRO</span>
+                        <div class="flex items-baseline gap-2 mt-4">
+                            <span class="text-4xl text-white mono font-normal">$29</span>
+                            <span class="text-xs mono text-zinc-400 uppercase">/ Month</span>
+                        </div>
+                    </div>
+                    <div class="p-8 space-y-4">
+                        <ul class="space-y-3">
+                            <li class="flex items-center gap-3 text-xs text-zinc-300"><i data-lucide="check"
+                                    class="w-3 h-3 text-emerald-500"></i> Unlimited Generations</li>
+                            <li class="flex items-center gap-3 text-xs text-zinc-300"><i data-lucide="check"
+                                    class="w-3 h-3 text-emerald-500"></i> Unlimited Projects</li>
+                            <li class="flex items-center gap-3 text-xs text-zinc-300"><i data-lucide="check"
+                                    class="w-3 h-3 text-emerald-500"></i> Design System Export</li>
+                            <li class="flex items-center gap-3 text-xs text-zinc-300"><i data-lucide="check"
+                                    class="w-3 h-3 text-emerald-500"></i> Component Library</li>
+                        </ul>
+                        <button
+                            class="w-full bg-white text-black px-6 py-3 text-xs mono font-bold hover:bg-zinc-200 transition-all mt-4 uppercase">Upgrade
+                            Node</button>
+                    </div>
+                </div>
+
+                <!-- TIER 3: ENTERPRISE -->
+                <div class="bg-canvas border border-white/5 p-1 neo-shadow">
+                    <div class="p-8 border-b border-white/5">
+                        <span class="text-xs mono text-zinc-400 uppercase tracking-tighter">Instance:
+                            ENTERPRISE</span>
+                        <div class="flex items-baseline gap-2 mt-4">
+                            <span class="text-4xl text-white mono font-normal">Custom</span>
+                        </div>
+                    </div>
+                    <div class="p-8 space-y-4">
+                        <ul class="space-y-3">
+                            <li class="flex items-center gap-3 text-xs text-zinc-400"><i data-lucide="check"
+                                    class="w-3 h-3 text-emerald-500"></i> Everything in Pro</li>
+                            <li class="flex items-center gap-3 text-xs text-zinc-400"><i data-lucide="check"
+                                    class="w-3 h-3 text-emerald-500"></i> Custom Training Models</li>
+                            <li class="flex items-center gap-3 text-xs text-zinc-400"><i data-lucide="check"
+                                    class="w-3 h-3 text-emerald-500"></i> SSO & Team Management</li>
+                            <li class="flex items-center gap-3 text-xs text-zinc-400"><i data-lucide="check"
+                                    class="w-3 h-3 text-emerald-500"></i> Dedicated Support</li>
+                        </ul>
+                        <button
+                            class="w-full border border-white/20 px-6 py-3 text-xs mono text-white hover:bg-white/10 transition-all mt-4 uppercase">Contact
+                            Sales</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="bg-canvas border-t border-white/5 py-12 px-6">
+        <div class="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-start gap-12">
+            <div class="space-y-6">
+                <div class="flex items-center gap-2 text-white font-semibold">
+                    <i data-lucide="zap" class="w-5 h-5 fill-white"></i>
+                    <span class="mono text-sm tracking-widest">FLASH_UI</span>
+                </div>
+                <p class="text-xs text-zinc-400 max-w-xs leading-relaxed">
+                    AI-powered UI generation for modern design teams. Generate, extract, export—faster than ever.
+                </p>
+                <div class="flex items-center gap-6">
+                    <a href="#" class="opacity-40 hover:opacity-100 transition-opacity"><i data-lucide="github"
+                            class="w-4 h-4 text-white"></i></a>
+                    <a href="#" class="opacity-40 hover:opacity-100 transition-opacity"><i data-lucide="twitter"
+                            class="w-4 h-4 text-white"></i></a>
+                    <a href="#" class="opacity-40 hover:opacity-100 transition-opacity"><i data-lucide="linkedin"
+                            class="w-4 h-4 text-white"></i></a>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-12">
+                <div class="space-y-4">
+                    <h4 class="text-xs mono uppercase text-white tracking-widest">Product</h4>
+                    <ul class="space-y-2 text-xs mono text-zinc-400 uppercase">
+                        <li><a href="#features" class="hover:text-white transition-colors">Features</a></li>
+                        <li><a href="#pricing" class="hover:text-white transition-colors">Pricing</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Changelog</a></li>
+                    </ul>
+                </div>
+                <div class="space-y-4">
+                    <h4 class="text-xs mono uppercase text-white tracking-widest">Resources</h4>
+                    <ul class="space-y-2 text-xs mono text-zinc-400 uppercase">
+                        <li><a href="#" class="hover:text-white transition-colors">Documentation</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">API Reference</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Status</a></li>
+                    </ul>
+                </div>
+                <div class="space-y-4">
+                    <h4 class="text-xs mono uppercase text-white tracking-widest">Legal</h4>
+                    <ul class="space-y-2 text-xs mono text-zinc-400 uppercase">
+                        <li><a href="#" class="hover:text-white transition-colors">Privacy</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Terms</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">License</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div
+            class="max-w-6xl mx-auto border-t border-white/5 mt-12 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
+            <span class="text-xs mono text-zinc-400 uppercase tracking-widest">© 2026 Flash UI Protocol. All Rights
+                Reserved.</span>
+            <div class="flex items-center gap-6">
+                <span class="text-xs mono text-zinc-400 uppercase tracking-widest">Region: GLOBAL</span>
+                <span class="text-xs mono text-zinc-400 uppercase tracking-widest">Latency: 18MS</span>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        lucide.createIcons();
+
+        // Scroll Reveal Animation Observer
+        const revealElements = document.querySelectorAll('.reveal, .reveal-left, .reveal-right, .reveal-scale, .reveal-hero, .reveal-stagger');
+
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        });
+
+        revealElements.forEach(el => revealObserver.observe(el));
+
+        // Trigger hero animations immediately on load
+        window.addEventListener('load', () => {
+            document.querySelectorAll('.reveal-hero').forEach(el => {
+                el.classList.add('active');
+            });
+        });
+    </script>
+
+    <!-- Vanta.js Background -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/vanta@latest/dist/vanta.cells.min.js"></script>
+    <script>
+        VANTA.CELLS({
+            el: "#vanta-bg",
+            mouseControls: true,
+            touchControls: true,
+            gyroControls: false,
+            minHeight: 200.00,
+            minWidth: 200.00,
+            scale: 1.00,
+            // Very subtle dark colors matching Monolith design system
+            color1: 0x4C4C4C,      // Deepest black
+            color2: 0x00FFAB,      // Very dark emerald hint
+            size: 9.0,            // Larger cells for subtlety
+            speed: 2,           // Very slow, elegant movement
+            scaleMobile: 1.00
+        });
+    </script>
+
+    <!-- Rotating Prompt Text Animation -->
+    <script>
+        const prompts = [
+            "A crypto dashboard with charts",
+            "Minimalist checkout page",
+            "Music player with glassmorphism",
+            "Project board like Notion",
+            "SaaS pricing page",
+            "Settings page with dark mode"
+        ];
+
+        const promptElement = document.getElementById('rotating-prompt');
+        const promptAnimation = document.getElementById('prompt-animation');
+        const promptInput = document.getElementById('prompt-input');
+        const typingCursor = document.getElementById('typing-cursor');
+
+        let currentIndex = 0;
+        let currentChar = 0;
+        let isDeleting = false;
+        let typingSpeed = 50;
+        let animationPaused = false;
+        let animationTimeout = null;
+
+        function typePrompt() {
+            if (animationPaused) return;
+
+            const currentPrompt = prompts[currentIndex];
+
+            if (!isDeleting) {
+                promptElement.textContent = currentPrompt.substring(0, currentChar + 1);
+                currentChar++;
+
+                if (currentChar === currentPrompt.length) {
+                    isDeleting = true;
+                    animationTimeout = setTimeout(typePrompt, 2000);
+                    return;
+                }
+            } else {
+                promptElement.textContent = currentPrompt.substring(0, currentChar - 1);
+                currentChar--;
+
+                if (currentChar === 0) {
+                    isDeleting = false;
+                    currentIndex = (currentIndex + 1) % prompts.length;
+                }
+            }
+
+            const speed = isDeleting ? 30 : typingSpeed;
+            animationTimeout = setTimeout(typePrompt, speed);
+        }
+
+        // Handle focus - pause animation and hide placeholder
+        promptInput.addEventListener('focus', () => {
+            animationPaused = true;
+            if (animationTimeout) clearTimeout(animationTimeout);
+            promptAnimation.style.opacity = '0';
+        });
+
+        // Handle blur - resume animation if input is empty
+        promptInput.addEventListener('blur', () => {
+            if (promptInput.value === '') {
+                animationPaused = false;
+                promptAnimation.style.opacity = '1';
+                typePrompt();
+            }
+        });
+
+        // Start the animation
+        setTimeout(typePrompt, 1000);
+    </script>
+</body>
+
+</html>
